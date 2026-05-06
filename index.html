@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Quest: Parabéns, Custodio!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(0, 255, 170, 0.16), transparent 28%),
+        radial-gradient(circle at 90% 15%, rgba(255, 217, 90, 0.13), transparent 30%),
+        linear-gradient(135deg, #040713, #08142b 45%, #02040b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 650px;
+      background: rgba(8, 13, 30, 0.96);
+      border: 1px solid rgba(0, 255, 170, 0.35);
+      border-radius: 30px;
+      box-shadow: 0 0 55px rgba(0, 255, 170, 0.14), inset 0 0 30px rgba(255,255,255,0.03);
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+    }
+
+    .app::before {
+      content: "function parabens(custodio) { return gratidao + respeito + tmj; }";
+      position: absolute;
+      top: 22px;
+      right: -210px;
+      transform: rotate(32deg);
+      color: rgba(255,255,255,0.055);
+      font-size: 20px;
+      font-family: Consolas, monospace;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      pointer-events: none;
+      mask-image: radial-gradient(circle at center, black, transparent 75%);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 255, 170, 0.1);
+      border: 1px solid rgba(0, 255, 170, 0.35);
+      color: #9fffe0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 42px;
+      color: #00ffaa;
+      text-shadow: 0 0 18px rgba(0, 255, 170, 0.35);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      color: #ffd95a;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #dce8ff;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.025);
+    }
+
+    .terminal {
+      background: #05070f;
+      border: 1px solid rgba(0, 255, 170, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      color: #00ffaa;
+      font-family: Consolas, monospace;
+      min-height: 180px;
+      overflow: hidden;
+      box-shadow: inset 0 0 22px rgba(0,255,170,0.055);
+    }
+
+    .terminal div, code, pre, .mono {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00ffaa, #00aaff);
+      color: #03111d;
+      margin: 8px 8px 0 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0,255,170,0.22);
+      filter: brightness(1.05);
+    }
+
+    .btn.secondary {
+      background: linear-gradient(135deg, #ffd95a, #ff8d4d);
+    }
+
+    .btn.option {
+      width: 100%;
+      text-align: left;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      margin: 8px 0;
+      display: block;
+    }
+
+    .btn.option:hover {
+      background: rgba(0,255,170,0.14);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .hud-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .hud-item small {
+      color: #a9bbd9;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .hud-item strong {
+      color: #fff;
+      font-size: 20px;
+    }
+
+    .progress-wrap {
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ffaa, #ffd95a);
+      transition: width 0.25s ease;
+    }
+
+    .challenge-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .code-box {
+      background: #05070f;
+      border: 1px solid rgba(0,170,255,0.35);
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 260px;
+      color: #dff7ff;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-box::before {
+      content: "buggy-code.js";
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      color: rgba(255,255,255,0.28);
+      font-size: 12px;
+      font-family: Consolas, monospace;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-top: 18px;
+      font-size: 15px;
+    }
+
+    .comment {
+      color: #7f8fa6;
+    }
+
+    .keyword {
+      color: #00ffaa;
+    }
+
+    .string {
+      color: #ffd95a;
+    }
+
+    .danger {
+      color: #ff5f7a;
+    }
+
+    .info-panel {
+      min-height: 260px;
+    }
+
+    .feedback {
+      min-height: 48px;
+      margin-top: 12px;
+      font-weight: bold;
+      color: #ffd95a;
+    }
+
+    .achievement-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .achievement {
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 14px;
+      color: #dce8ff;
+    }
+
+    .achievement.unlocked {
+      border-color: rgba(0,255,170,0.45);
+      background: rgba(0,255,170,0.09);
+      color: #fff;
+    }
+
+    .final {
+      text-align: center;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .final-emoji {
+      font-size: 70px;
+      margin: 14px 0;
+      animation: pulse 1.35s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .message-card {
+      background: linear-gradient(135deg, rgba(0,255,170,0.12), rgba(255,217,90,0.11));
+      border: 1px solid rgba(255,217,90,0.36);
+      border-radius: 26px;
+      padding: 26px;
+      margin: 18px auto;
+      box-shadow: 0 0 32px rgba(255,217,90,0.08);
+    }
+
+    .main-message {
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.55;
+    }
+
+    .signature {
+      color: #ffd95a;
+      font-weight: bold;
+      margin-top: 12px;
+      font-size: 18px;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 16px;
+      top: -20px;
+      z-index: 10;
+      animation: confetti 4s linear infinite;
+    }
+
+    @keyframes confetti {
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    .typewriter {
+      border-right: 2px solid #00ffaa;
+      display: inline-block;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    @media (max-width: 850px) {
+      .hero,
+      .challenge-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 18px;
+      }
+
+      .hud {
+        grid-template-columns: 1fr;
+      }
+
+      .achievement-list {
+        grid-template-columns: 1fr;
+      }
+
+      .main-message {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="grid-bg"></div>
+    <div class="content">
+      <section id="intro">
+        <div class="pill">🧪 Laboratório de aniversário dev</div>
+        <h1>Code Quest: Parabéns, Custodio!</h1>
+        <h2>Corrija os bugs, passe nos testes e faça o deploy da homenagem.</h2>
+        <p>
+          Neste jogo, o Custodio entra como dev sênior da missão. Cada fase tem um pedaço de código com erro.
+          Escolha a correção certa para acumular XP, liberar conquistas e publicar a mensagem final em produção.
+        </p>
+
+        <div class="hero">
+          <div class="card">
+            <h2>🎯 Objetivo</h2>
+            <p>Resolver 6 desafios de programação. Cada acerto desbloqueia uma parte do deploy especial.</p>
+            <p>Não precisa digitar código, é só escolher a alternativa correta.</p>
+            <button class="btn" onclick="startGame()">Iniciar Code Quest</button>
+            <button class="btn secondary" onclick="showFinal(true)">Modo admin: liberar mensagem</button>
+          </div>
+
+          <div class="terminal">
+            <div>> npm run aniversario</div>
+            <div>> carregando modulo: gratidao</div>
+            <div>> verificando ambiente: Custodio detectado</div>
+            <div>> status: aguardando correção dos bugs...</div>
+            <br>
+            <div class="typewriter">Press start to deploy birthday wishes</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="game" class="hidden">
+        <div class="pill">💻 Debug mode ativado</div>
+        <h1>Desafio <span id="level">1</span>/6</h1>
+        <p id="questionText">Corrija o bug para continuar.</p>
+
+        <div class="hud">
+          <div class="hud-item"><small>XP</small><strong id="xp">0</strong></div>
+          <div class="hud-item"><small>Acertos</small><strong id="hits">0</strong></div>
+          <div class="hud-item"><small>Bugs restantes</small><strong id="bugsLeft">6</strong></div>
+          <div class="hud-item"><small>Status</small><strong id="status">Buildando</strong></div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+        <div class="challenge-layout">
+          <div class="code-box">
+            <pre id="codeBlock"></pre>
+          </div>
+
+          <div class="card info-panel">
+            <h2>Escolha o patch correto:</h2>
+            <div id="options"></div>
+            <p class="feedback" id="feedback"></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h2>🏆 Conquistas</h2>
+          <div class="achievement-list" id="achievements"></div>
+        </div>
+      </section>
+
+      <section id="final" class="hidden final">
+        <div class="pill">✅ Deploy finalizado sem erro crítico</div>
+        <h1>Parabéns, Custodio!</h1>
+        <div class="final-emoji">🎂👨‍💻🚀</div>
+
+        <div class="message-card">
+          <p class="main-message">
+            Parabéns Custodio, tudo de bom pra você. Que você continue sendo essa pessoa incrível que você é.
+            Também quero te agradecer por me resgatar lá do fundo do poço. Tmj.
+          </p>
+          <p class="signature">Com gratidão, respeito e parceria.</p>
+        </div>
+
+        <div class="terminal" style="text-align: left;">
+          <div>> git add gratidao respeito parceria</div>
+          <div>> git commit -m "parabens Custodio, obrigado por tudo"</div>
+          <div>> npm test</div>
+          <div>> 6 desafios aprovados ✅</div>
+          <div>> git push origin amizade</div>
+          <div>> deploy publicado: homenagem_em_producao 🚀</div>
+        </div>
+
+        <button class="btn" onclick="restart()">Jogar novamente</button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const intro = document.getElementById('intro');
+    const game = document.getElementById('game');
+    const final = document.getElementById('final');
+    const levelEl = document.getElementById('level');
+    const questionText = document.getElementById('questionText');
+    const codeBlock = document.getElementById('codeBlock');
+    const optionsEl = document.getElementById('options');
+    const feedback = document.getElementById('feedback');
+    const xpEl = document.getElementById('xp');
+    const hitsEl = document.getElementById('hits');
+    const bugsLeftEl = document.getElementById('bugsLeft');
+    const statusEl = document.getElementById('status');
+    const progress = document.getElementById('progress');
+    const achievementsEl = document.getElementById('achievements');
+
+    const challenges = [
+      {
+        title: 'O botão não chama a função correta.',
+        code: `<button onclick="parabens()">Enviar parabéns</button>\n\n<script>\n  function parabensCustodio() {\n    alert('Parabéns, Custodio!');\n  }\n<\/script>`,
+        options: [
+          'Trocar onclick="parabens()" por onclick="parabensCustodio()"',
+          'Remover o botão da tela',
+          'Trocar alert por console.log',
+          'Colocar o script dentro do CSS'
+        ],
+        correct: 0,
+        success: 'Boa! Evento conectado. O botão agora sabe para onde correr.'
+      },
+      {
+        title: 'A variável foi chamada antes de existir.',
+        code: `console.log(mensagem);\nconst mensagem = 'Parabéns, Custodio!';`,
+        options: [
+          'Declarar a variável antes do console.log',
+          'Apagar a mensagem',
+          'Trocar const por banana',
+          'Colocar tudo em maiúsculo'
+        ],
+        correct: 0,
+        success: 'Perfeito! O JavaScript parou de tropeçar no próprio cadarço.'
+      },
+      {
+        title: 'O array está sendo acessado fora do limite.',
+        code: `const presentes = ['bolo', 'café', 'respeito'];\nconsole.log(presentes[3]);`,
+        options: [
+          'Usar presentes[2] para acessar o último item',
+          'Usar presentes[99]',
+          'Transformar array em imagem',
+          'Apagar todos os presentes'
+        ],
+        correct: 0,
+        success: 'Último item encontrado: respeito. Esse sim compila bonito.'
+      },
+      {
+        title: 'A condição está invertida.',
+        code: `const aniversario = true;\n\nif (!aniversario) {\n  console.log('Parabéns, Custodio!');\n} else {\n  console.log('Nada para comemorar');\n}`,
+        options: [
+          'Remover o ! da condição',
+          'Trocar true por talvez',
+          'Colocar console.log dentro de uma planilha',
+          'Trocar if por café'
+        ],
+        correct: 0,
+        success: 'Condição ajustada. O parabéns saiu do porão lógico.'
+      },
+      {
+        title: 'A função não retorna o resultado.',
+        code: `function montarMensagem(nome) {\n  const texto = 'Parabéns, ' + nome;\n}\n\nconsole.log(montarMensagem('Custodio'));`,
+        options: [
+          'Adicionar return texto dentro da função',
+          'Remover o nome Custodio',
+          'Trocar function por foguete',
+          'Colocar o console.log antes da função'
+        ],
+        correct: 0,
+        success: 'Return aplicado. A mensagem voltou carregando presente.'
+      },
+      {
+        title: 'O deploy precisa da mensagem final correta.',
+        code: `const pessoa = 'Custodio';\nconst gratidao = true;\n\nif (pessoa === 'Custodio' && gratidao === true) {\n  deploy('???');\n}`,
+        options: [
+          'deploy("Parabéns Custodio, tudo de bom pra você. Tmj.")',
+          'deploy("Erro 500")',
+          'deploy(null)',
+          'deploy("Segunda-feira sem café")'
+        ],
+        correct: 0,
+        success: 'Deploy autorizado. Homenagem pronta para produção!'
+      }
+    ];
+
+    const achievementNames = [
+      '🔌 Evento conectado',
+      '🧠 Variável domada',
+      '🎁 Array corrigido',
+      '✅ Condição ajustada',
+      '📦 Return entregue',
+      '🚀 Deploy liberado'
+    ];
+
+    let current = 0;
+    let xp = 0;
+    let hits = 0;
+    let unlocked = [];
+    let locked = false;
+
+    function startGame() {
+      intro.classList.add('hidden');
+      final.classList.add('hidden');
+      game.classList.remove('hidden');
+      current = 0;
+      xp = 0;
+      hits = 0;
+      unlocked = [];
+      locked = false;
+      renderAchievements();
+      renderChallenge();
+      updateHud();
+    }
+
+    function renderChallenge() {
+      const challenge = challenges[current];
+      levelEl.textContent = current + 1;
+      questionText.textContent = challenge.title;
+      codeBlock.textContent = challenge.code;
+      feedback.textContent = '';
+      optionsEl.innerHTML = '';
+      locked = false;
+
+      challenge.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'btn option';
+        button.textContent = option;
+        button.onclick = () => answer(index);
+        optionsEl.appendChild(button);
+      });
+    }
+
+    function answer(index) {
+      if (locked) return;
+      locked = true;
+      const challenge = challenges[current];
+
+      if (index === challenge.correct) {
+        xp += 100;
+        hits += 1;
+        unlocked.push(current);
+        feedback.textContent = challenge.success;
+        statusEl.textContent = 'Patch aprovado';
+        renderAchievements();
+        updateHud();
+
+        setTimeout(() => {
+          current++;
+          if (current >= challenges.length) {
+            showFinal(false);
+          } else {
+            renderChallenge();
+            updateHud();
+          }
+        }, 1100);
+      } else {
+        xp = Math.max(0, xp - 20);
+        feedback.textContent = 'Bug ainda vivo. Tenta outro patch, esse deu tela azul no bolo.';
+        statusEl.textContent = 'Falha no teste';
+        updateHud();
+        setTimeout(() => {
+          locked = false;
+          statusEl.textContent = 'Debugando';
+        }, 700);
+      }
+    }
+
+    function updateHud() {
+      xpEl.textContent = xp;
+      hitsEl.textContent = hits;
+      bugsLeftEl.textContent = challenges.length - hits;
+      progress.style.width = Math.min((hits / challenges.length) * 100, 100) + '%';
+    }
+
+    function renderAchievements() {
+      achievementsEl.innerHTML = '';
+      achievementNames.forEach((name, index) => {
+        const div = document.createElement('div');
+        div.className = unlocked.includes(index) ? 'achievement unlocked' : 'achievement';
+        div.textContent = unlocked.includes(index) ? name : '🔒 Conquista bloqueada';
+        achievementsEl.appendChild(div);
+      });
+    }
+
+    function showFinal(skipped) {
+      intro.classList.add('hidden');
+      game.classList.add('hidden');
+      final.classList.remove('hidden');
+      createConfetti();
+      if (skipped) {
+        setTimeout(() => alert('Modo admin ativado: mensagem liberada sem passar pelo code review 😎'), 200);
+      }
+    }
+
+    function restart() {
+      document.querySelectorAll('.confetti').forEach(el => el.remove());
+      final.classList.add('hidden');
+      game.classList.add('hidden');
+      intro.classList.remove('hidden');
+    }
+
+    function createConfetti() {
+      document.querySelectorAll('.confetti').forEach(el => el.remove());
+      const colors = ['#00ffaa', '#ffd95a', '#00aaff', '#ff4f7b', '#ffffff'];
+      for (let i = 0; i < 120; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 3 + 's';
+        piece.style.animationDuration = 2.4 + Math.random() * 2.7 + 's';
+        document.body.appendChild(piece);
+      }
+    }
+  </script>
+</body>
+</html>
